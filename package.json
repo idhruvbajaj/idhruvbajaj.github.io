@@ -8,7 +8,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test tests/*.test.js",
-    "sync-pages": "node scripts/sync-pages.js"
+    "sync-pages": "node scripts/sync-pages.js",
+    "build": "node scripts/build-cinema.js && npm run sync-pages"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
@@ -18,5 +19,10 @@
   },
   "overrides": {
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "gsap": "^3.15.1",
+    "three": "^0.187.0"
   }
 }

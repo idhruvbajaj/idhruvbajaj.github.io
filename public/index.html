@@ -8,7 +8,7 @@
     <link rel="canonical" href="https://idhruvbajaj.is-a.dev/">
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="blog-page">
+<body class="blog-page cinematic">
     <a class="skip-link" href="#home">Skip to content</a>
     <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
 
@@ -39,19 +39,24 @@
     </header>
 
     <main id="home" tabindex="-1">
-        <section class="hero panel">
+        <section class="hero panel" aria-labelledby="heroName">
+            <div class="cinema-grid" aria-hidden="true"></div>
             <div class="hero-copy">
                 <p class="kicker" id="siteName">Dhruv Bajaj</p>
-                <h1 id="heroTitle">Ideas, projects, and notes in one clean place.</h1>
+                <h1 id="heroName">Dhruv Bajaj</h1>
+                <p id="heroTitle">Ideas, projects, and notes in one clean place.</p>
                 <p id="heroDescription">A personal blog for code, college life, routines, and the details I want to remember.</p>
                 <div class="link-row">
                     <a href="#articles">Read the blog <span aria-hidden="true">↘</span></a>
-                    <a href="#about">About me</a>
+                    <a href="#projects">Explore projects <span aria-hidden="true">↗</span></a>
                 </div>
             </div>
             <div class="hero-visual" aria-hidden="true">
-                <img src="assets/prism-book.webp" width="900" height="900" fetchpriority="high" decoding="async" alt="">
+                <div class="hero-orbit"></div>
+                <div class="hero-fallback"></div>
+                <canvas class="hero-canvas"></canvas>
             </div>
+            <a class="hero-scroll" href="#posts"><span aria-hidden="true">↓</span> Scroll to explore</a>
         </section>
 
         <section class="panel latest-panel" id="posts" tabindex="-1">
@@ -150,26 +155,33 @@
                 </div>
                 <p class="section-intro">Small experiments, useful systems, and the lessons that come from shipping them.</p>
             </div>
-            <div class="project-grid">
+            <div class="project-controls" hidden>
+                <button type="button" data-project-direction="-1" aria-label="Previous project">←</button>
+                <button type="button" data-project-direction="1" aria-label="Next project">→</button>
+            </div>
+            <div class="project-window"><div class="project-grid">
                 <article class="project-card">
+                    <div class="project-art focus" aria-hidden="true"><span></span></div>
                     <p class="kicker">Interface</p>
                     <h3>Focusboard</h3>
                     <p>A calmer home for tasks, study sessions, and the next useful action.</p>
                     <button class="text-button project-details" type="button" data-project="Focusboard">View project details →</button>
                 </article>
                 <article class="project-card">
+                    <div class="project-art field" aria-hidden="true"><span></span></div>
                     <p class="kicker">Writing</p>
                     <h3>Field notes</h3>
                     <p>A tiny publishing system for capturing ideas before they become forgotten tabs.</p>
                     <button class="text-button project-details" type="button" data-project="Field notes">View project details →</button>
                 </article>
                 <article class="project-card">
+                    <div class="project-art lab" aria-hidden="true"><span></span></div>
                     <p class="kicker">Learning</p>
                     <h3>Web lab</h3>
                     <p>Experiments in motion, accessibility, performance, and thoughtful frontend details.</p>
                     <button class="text-button project-details" type="button" data-project="Web lab">View project details →</button>
                 </article>
-            </div>
+            </div></div>
         </section>
 
         <section class="panel about-panel" id="about" tabindex="-1">
@@ -183,6 +195,21 @@
                 <span>JavaScript projects</span>
                 <span>College productivity</span>
                 <span>Personal systems</span>
+            </div>
+        </section>
+
+        <section class="signal-panel" aria-labelledby="signalsTitle">
+            <div class="section-heading">
+                <div><p class="kicker">Areas of exploration</p><h2 id="signalsTitle">What I work with.</h2></div>
+                <p class="section-intro">A constellation of topics from my projects and writing.</p>
+            </div>
+            <div class="signal-grid">
+                <div class="signal-core" aria-hidden="true"></div>
+                <a href="#articles"><span aria-hidden="true">JS</span>JavaScript</a>
+                <a href="#projects"><span aria-hidden="true">&lt;/&gt;</span>Front-end engineering</a>
+                <a href="#projects"><span aria-hidden="true">◇</span>Interface design</a>
+                <a href="#projects"><span aria-hidden="true">✳</span>Accessibility</a>
+                <a href="#projects"><span aria-hidden="true">↗</span>Motion and performance</a>
             </div>
         </section>
 
@@ -293,6 +320,12 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <div class="cinema-intro" aria-hidden="true" hidden>
+        <div class="intro-mark">DB</div>
+        <div class="intro-track"><span></span></div>
+        <span class="intro-percent">0%</span>
+    </div>
     <script src="script.js"></script>
+    <script type="module" src="assets/cinema/intro.js"></script>
 </body>
 </html>
