@@ -64,6 +64,11 @@ async function loadPublicContent() {
 
         const settings = content.settings;
         if (settings) {
+            const heroName = document.getElementById("heroName");
+            if (settings.name && heroName.textContent.trim() !== settings.name) {
+                heroName.removeAttribute("aria-label");
+                heroName.textContent = settings.name;
+            }
             if (settings.name) document.title = `${settings.name} | Personal Blog`;
             const contentMap = {
                 name: "brandName",
@@ -250,10 +255,6 @@ function setTheme(isDark) {
     themeToggle.querySelector("span").textContent = isDark ? "☀" : "☾";
 }
 
-const colorPreference = matchMedia("(prefers-color-scheme: dark)");
-colorPreference.addEventListener?.("change", () => {
-    if (readPreference("darkMode") === null) setTheme(colorPreference.matches);
-});
 themeToggle.addEventListener("click", () => {
     const isDark = !document.body.classList.contains("dark-mode");
     setTheme(isDark);
@@ -418,7 +419,7 @@ document.addEventListener("keydown", (event) => {
         menuToggle.focus();
     }
 });
-setTheme(readPreference("darkMode", colorPreference.matches));
+setTheme(readPreference("darkMode", true));
 postCards.forEach((card, index) => card.dataset.order = String(index));
 sortPosts();
 updateSavedState();

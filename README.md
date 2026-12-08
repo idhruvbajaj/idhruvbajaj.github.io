@@ -28,3 +28,12 @@ On Vercel Hobby, Blob has included usage with hard limits; exceeding the allowan
 Run `npm ci`, copy `.env.example` to `.env`, set local credentials, and run `npm start`. Without a Blob connection, local content and sessions are saved under the ignored `data/` directory. Production requires a connected Blob store and never falls back to temporary storage.
 
 Run `npm test` for API authentication, persistence, validation, logout, private-file protection, concurrent Blob updates, and session persistence checks. Tests use temporary local data or a simulated Blob service and do not access production credentials.
+
+
+### Cinematic frontend
+
+Run `npm ci` and `npm run build` after changing the cinematic modules in `src/cinema`
+or the public frontend. Commit the generated files in `public/assets/cinema`,
+`assets/cinema`, and the synchronized GitHub Pages files. Both hosts serve the same
+build. The browser loads Three.js and GSAP separately from the page controls.
+Without WebGL or with reduced motion enabled, the hero keeps its static artwork.
