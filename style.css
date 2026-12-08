@@ -941,6 +941,8 @@ button, input, select, textarea { font: inherit; }
     grid-auto-columns: 42%;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: 5px;
+
     padding: 8px 5px 16px;
     scrollbar-color: var(--line) transparent;
 }
