@@ -90,11 +90,9 @@ function createParticles(count) {
     return new Points(geometry, material);
 }
 
-export function mountScene(hero, finePointer) {
+export function mountScene(hero, finePointer, context) {
     const canvas = hero.querySelector(".hero-canvas");
     const stage = hero.querySelector(".hero-visual");
-    const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
-    if (!context) return;
     const renderer = new WebGLRenderer({ canvas, context });
 
     const scene = new Scene();
@@ -188,6 +186,7 @@ export function mountScene(hero, finePointer) {
     const onRestore = () => {
         lost = false;
         resize();
+        renderer.render(scene, camera);
         stage.classList.add("has-scene");
         sync();
     };

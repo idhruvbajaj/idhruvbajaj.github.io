@@ -6,7 +6,7 @@ gsap.registerPlugin(ScrollTrigger);
 export function mountMotion(finePointer) {
     const handlers = new AbortController();
     const options = { signal: handlers.signal, passive: true };
-    const tilted = document.querySelectorAll(".project-card, .hero .link-row a");
+    const tilted = document.querySelectorAll(".project-card");
     const hero = document.querySelector(".hero");
     const desktop = gsap.matchMedia();
     desktop.add("(min-width: 64rem) and (min-height: 48rem)", () => {
@@ -16,7 +16,6 @@ export function mountMotion(finePointer) {
                 trigger: ".signal-grid",
                 start: "center center",
                 end: "+=165",
-                pin: true,
                 scrub: true
             }
         });
@@ -26,7 +25,7 @@ export function mountMotion(finePointer) {
             rotate: 16, yPercent: 13, ease: "none",
             scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true }
         });
-        gsap.utils.toArray(".section-heading > div, .signal-grid").forEach((item) => {
+        gsap.utils.toArray(".section-heading > div").forEach((item) => {
             gsap.fromTo(item, { y: 16 }, {
                 y: 0, duration: 0.65, ease: "power2.out",
                 scrollTrigger: { trigger: item, start: "top 93%", once: true }
@@ -40,20 +39,13 @@ export function mountMotion(finePointer) {
         card.style.setProperty("--ry", `${((event.clientX - left) / width - 0.5) * 8}deg`);
         card.style.setProperty("--spot", `${(event.clientX - left) / width * 100}%`);
     };
-    const magnetic = (event) => {
-        const button = event.currentTarget;
-        const bounds = button.getBoundingClientRect();
-        button.style.setProperty("--dx", `${(event.clientX - bounds.left - bounds.width / 2) * 0.12}px`);
-        button.style.setProperty("--dy", `${(event.clientY - bounds.top - bounds.height / 2) * 0.17}px`);
-    };
     const reset = (element) => {
-        for (const key of ["--rx", "--ry", "--spot", "--dx", "--dy"]) element.style.removeProperty(key);
+        for (const key of ["--rx", "--ry", "--spot"]) element.style.removeProperty(key);
     };
     tilted.forEach((element) => {
         element.addEventListener("pointermove", (event) => {
             if (!finePointer.matches || event.pointerType === "touch") return;
-            if (element.matches(".project-card")) focusCard(event);
-            else magnetic(event);
+            focusCard(event);
         }, options);
         element.addEventListener("pointerleave", () => reset(element), options);
     });

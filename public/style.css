@@ -28,8 +28,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
-html { scroll-behavior: smooth; }
-
 body {
     margin: 0;
     background: var(--bg);
@@ -154,18 +152,6 @@ button, input, select, textarea { font: inherit; }
     color: var(--ink);
     font-weight: 750;
     text-decoration: none;
-}
-
-.brand-mark {
-    display: grid;
-    flex: 0 0 34px;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 11px;
-    background: var(--chip);
-    color: var(--link);
-    font-size: 0.8rem;
 }
 
 #brandName {
@@ -705,13 +691,6 @@ button, input, select, textarea { font: inherit; }
     .project-grid, .notes-list { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 23rem) {
-    #brandName { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-}
 /* Cinematic public site */
 @font-face {
     font-family: "Bricolage Grotesque";
@@ -754,12 +733,6 @@ button, input, select, textarea { font: inherit; }
 }
 
 .cinematic .site-header { min-height: 68px; }
-.cinematic .brand-mark {
-    background: var(--chip);
-    color: var(--link);
-    box-shadow: inset 0 0 0 1px var(--line);
-}
-
 .cinematic .site-nav a { position: relative; }
 .cinematic .site-nav a::after {
     position: absolute;
@@ -844,8 +817,7 @@ button, input, select, textarea { font: inherit; }
     border-color: var(--line);
     background: var(--panel);
     color: var(--ink);
-    transform: translate(var(--dx, 0), var(--dy, 0));
-    transition: transform 200ms ease, background 180ms ease;
+    transition: box-shadow 180ms ease;
 }
 .cinematic .hero .link-row a:first-child {
     border-color: var(--link);
@@ -943,8 +915,7 @@ button, input, select, textarea { font: inherit; }
 .cinematic .project-card {
     min-width: 0;
     scroll-snap-align: start;
-    transform: perspective(950px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform 250ms ease-out, border-color 250ms ease;
+    transition: border-color 250ms ease;
 }
 .cinematic .project-card:hover { border-color: var(--link); }
 .project-art {
@@ -953,6 +924,8 @@ button, input, select, textarea { font: inherit; }
     place-items: center;
     width: 100%;
     min-height: 130px;
+    transform: perspective(950px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 250ms ease-out;
     aspect-ratio: 2.1;
     overflow: hidden;
     isolation: isolate;
@@ -991,7 +964,7 @@ button, input, select, textarea { font: inherit; }
     color: var(--ink);
     cursor: pointer;
 }
-.project-controls button:disabled { opacity: .45; cursor: default; }
+.project-controls button[aria-disabled="true"] { opacity: .45; cursor: default; }
 
 .signal-panel { margin-top: var(--section-gap); }
 .signal-grid {
