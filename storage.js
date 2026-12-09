@@ -44,19 +44,19 @@ async function remove(key) {
     await fs.rm(path.join(localRoot, key), { force: true });
 }
 
-function createContentStore(defaultContent) {
+function createContentStore(defaultContent, key = contentPath) {
     async function updateContent(change) {
         for (let attempt = 0; attempt < 5; attempt++) {
-            const record = await read(contentPath);
+            const record = await read(key);
             const content = record ? record.value : structuredClone(defaultContent);
             const result = change(content);
             try {
-                await write(contentPath, content, record?.etag, !record);
+                await write(key, content, record?.etag, !record);
                 return result;
             } catch (error) {
                 // Retry from the latest version instead of discarding another admin's edit.
                 if (error instanceof BlobPreconditionFailedError) continue;
-                if (useBlob && !record && await read(contentPath)) continue;
+                if (useBlob && !record && await read(key)) continue;
                 throw error;
             }
         }
@@ -67,7 +67,7 @@ function createContentStore(defaultContent) {
 
     return {
         async get() {
-            const record = await read(contentPath);
+            const record = await read(key);
             return record ? record.value : structuredClone(defaultContent);
         },
         update(change) {

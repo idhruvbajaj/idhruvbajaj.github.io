@@ -45,14 +45,47 @@ let savedPosts = Array.isArray(storedPosts)
     : [];
 let toastTimer;
 
+function publicApiUrl(path) {
+    return ["idhruvbajaj.github.io", "idhruvbajaj.is-a.dev"].includes(location.hostname)
+        ? `https://idhruvbajaj-github-io.vercel.app${path}`
+        : path;
+}
+
+const newsletterForm = document.getElementById("newsletterForm");
+const newsletterStatus = document.getElementById("newsletterStatus");
+newsletterForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = newsletterForm.querySelector("button");
+    if (button.disabled) return;
+    const email = new FormData(newsletterForm).get("email");
+    button.disabled = true;
+    newsletterStatus.textContent = "Saving your signup…";
+    newsletterStatus.removeAttribute("data-error");
+    try {
+        const response = await fetch(publicApiUrl("/api/newsletter"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.subscribed) throw new Error(result.error);
+        newsletterStatus.textContent = "You’re signed up for the newsletter.";
+        if (newsletterForm.elements.email.value === email) newsletterForm.reset();
+    } catch (error) {
+        newsletterStatus.setAttribute("data-error", "");
+        newsletterStatus.textContent = error.message === "Enter a valid email address."
+            ? error.message
+            : "Couldn’t save your signup. Please try again.";
+    } finally {
+        button.disabled = false;
+    }
+});
+
 async function loadPublicContent() {
     try {
         let content;
         try {
-            const apiUrl = ["idhruvbajaj.github.io", "idhruvbajaj.is-a.dev"].includes(location.hostname)
-                ? "https://idhruvbajaj-github-io.vercel.app/api/content"
-                : "/api/content";
-            const response = await fetch(apiUrl);
+            const response = await fetch(publicApiUrl("/api/content"));
             if (!response.ok) throw new Error("Content API unavailable.");
             content = await response.json();
         } catch {
@@ -65,6 +98,7 @@ async function loadPublicContent() {
         const settings = content.settings;
         if (settings) {
             const heroName = document.getElementById("heroName");
+            heroName.classList.toggle("compact-name", settings.displayNameSize === "compact");
             if (settings.name && heroName.textContent.trim() !== settings.name) {
                 heroName.textContent = settings.name;
             }

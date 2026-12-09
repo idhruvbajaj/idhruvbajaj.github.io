@@ -505,7 +505,33 @@ button, input, select, textarea { font: inherit; }
 .interest-strip span { font-size: 0.88rem; }
 .notes-list { margin-top: 16px; }
 .newsletter-panel h2 { margin-block: 4px 10px; }
-.newsletter-panel .availability { padding: 14px 18px; background: var(--chip); }
+.newsletter-form { margin-top: 20px; }
+.newsletter-form label { display: block; margin-bottom: 6px; font-weight: 650; }
+.newsletter-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.newsletter-fields input, .newsletter-fields button {
+    min-height: 44px;
+    max-width: 100%;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font: inherit;
+}
+.newsletter-fields input {
+    flex: 1 1 13rem;
+    min-width: 0;
+    background: var(--panel);
+    color: var(--ink);
+}
+.newsletter-fields button {
+    border-color: var(--link);
+    background: var(--link);
+    color: var(--panel);
+    font-weight: 700;
+    cursor: pointer;
+}
+.newsletter-fields button:disabled { opacity: .6; cursor: wait; }
+.newsletter-status:not(:empty) { margin-top: 8px; }
+.newsletter-panel .newsletter-status[data-error] { color: var(--ink); font-weight: 650; }
 .contact-panel { margin-block: 16px 24px; }
 
 .site-footer {
@@ -1001,7 +1027,6 @@ button, input, select, textarea { font: inherit; }
     margin: 0;
     scroll-margin-top: calc(var(--header-height) + 18px);
 }
-.cinematic .closing-grid .availability { margin-top: 16px; }
 
 @media (max-width: 48rem) {
     .cinematic .hero, .closing-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1075,6 +1100,12 @@ button, input, select, textarea { font: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
     .cinematic .modal-card { animation: none; }
+}
+
+.cinematic .hero h1.compact-name {
+    font-size: clamp(2rem, 5.25vw, 4.25rem);
+    letter-spacing: -0.04em;
+    text-transform: none;
 }
 
 /* Blog dashboard */
@@ -1213,6 +1244,7 @@ button, input, select, textarea { font: inherit; }
 }
 
 .admin-form input,
+.admin-form select,
 .admin-form textarea {
     width: 100%;
     min-height: 46px;
