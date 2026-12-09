@@ -342,19 +342,6 @@ button, input, select, textarea { font: inherit; }
     text-decoration: none;
 }
 
-.hero .link-row a {
-    --link: #e8d7ff;
-    border-color: #c3accf;
-    background: transparent;
-    color: #f0e6ff;
-}
-
-.hero .link-row a:first-child {
-    border-color: #e8d7ff;
-    background: #e8d7ff;
-    color: #262039;
-}
-
 .latest-panel,
 .newsletter-panel {
     display: grid;
@@ -700,17 +687,17 @@ button, input, select, textarea { font: inherit; }
 }
 
 .cinematic {
-    --bg: #f2f3f9;
-    --panel: #fbfbff;
-    --ink: #15192d;
-    --muted: #4e566f;
-    --line: #cbd0e4;
-    --link: #3c42a6;
-    --chip: #e8eafa;
-    --hero-gradient: radial-gradient(ellipse at 77% 42%, #d8dbf9, var(--bg) 68%, var(--panel));
-    --hero-grid: #5364bb24;
-    --hero-grid-shade: #fbfbffbb;
-    --hero-art-glow: #776bc640;
+    --bg: #f7f8fb;
+    --panel: #ffffff;
+    --ink: #181c2e;
+    --muted: #4b5468;
+    --line: #d8ddeb;
+    --link: #393894;
+    --chip: #ecebfa;
+    --hero-gradient: radial-gradient(ellipse at 77% 42%, #e5e6fa, var(--bg) 68%, var(--panel));
+    --hero-grid: #5364bb1c;
+    --hero-grid-shade: #ffffffbb;
+    --hero-art-glow: #756ac529;
     --content: 1280px;
     --radius: 19px;
     --section-gap: clamp(58px, 9vw, 116px);
@@ -824,7 +811,7 @@ button, input, select, textarea { font: inherit; }
     background: var(--link);
     color: var(--panel);
 }
-.cinematic .hero .link-row a:hover { box-shadow: 0 0 22px #a0acff55; }
+.cinematic .hero .link-row a:hover { box-shadow: 0 0 0 3px var(--chip); }
 
 .cinematic .hero-visual {
     position: relative;
