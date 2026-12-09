@@ -1,5 +1,6 @@
 const defaultSettings = {
     name: "Dhruv Bajaj",
+    displayNameSize: "standard",
     kicker: "Dhruv Bajaj",
     heroTitle: "Ideas, projects, and notes in one clean place.",
     heroDescription: "A personal blog for code, college life, routines, and the details I want to remember.",

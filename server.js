@@ -33,6 +33,12 @@ const contentStore = createContentStore({
     settings: defaultSettings,
     topics: defaultTopics.map(([id, name, description]) => ({ id, name, description }))
 });
+const newsletterStore = createContentStore({ subscribers: [] }, "blog/newsletter.json");
+const publicOrigins = [
+    "https://idhruvbajaj.github.io",
+    "https://idhruvbajaj.is-a.dev",
+    "http://idhruvbajaj.is-a.dev"
+];
 const asyncRoute = handler => (request, response, next) => Promise.resolve(handler(request, response, next)).catch(next);
 const fail = (message, status = 400) => Object.assign(new Error(message), { status });
 
@@ -42,7 +48,8 @@ app.use(express.json({ limit: "32kb" }));
 app.use(express.urlencoded({ extended: false }));
 app.use("/api", (request, response, next) => {
     response.set("Cache-Control", "no-store");
-    if (!["GET", "HEAD", "OPTIONS"].includes(request.method) && request.headers.origin) {
+    const publicSignup = request.path === "/newsletter" && publicOrigins.includes(request.get("Origin"));
+    if (!publicSignup && !["GET", "HEAD", "OPTIONS"].includes(request.method) && request.headers.origin) {
         try {
             if (new URL(request.headers.origin).host !== request.get("host")) return response.status(403).json({ error: "Request origin is not allowed." });
         } catch { return response.status(403).json({ error: "Request origin is not allowed." }); }
@@ -63,15 +70,36 @@ function requireAuth(request, response, next) {
     next();
 }
 
-// Only public content is readable from the GitHub Pages frontend; admin endpoints stay same-origin.
-app.get("/api/content", (request, response, next) => {
+function allowPublicOrigin(request, response, next) {
     const origin = request.get("Origin");
     response.vary("Origin");
-    if (["https://idhruvbajaj.github.io", "https://idhruvbajaj.is-a.dev", "http://idhruvbajaj.is-a.dev"].includes(origin)) {
-        response.set("Access-Control-Allow-Origin", origin);
-    }
+    if (publicOrigins.includes(origin)) response.set("Access-Control-Allow-Origin", origin);
     next();
-}, asyncRoute(async (request, response) => response.json(await contentStore.get())));
+}
+
+app.get("/api/content", allowPublicOrigin, asyncRoute(async (request, response) => response.json(await contentStore.get())));
+app.options("/api/newsletter", allowPublicOrigin, (request, response) => {
+    response.set("Access-Control-Allow-Methods", "POST");
+    response.set("Access-Control-Allow-Headers", "Content-Type");
+    response.status(204).end();
+});
+app.post("/api/newsletter", allowPublicOrigin, asyncRoute(async (request, response) => {
+    const email = typeof request.body?.email === "string" ? request.body.email.trim().toLowerCase() : "";
+    if (email.length > 254 || !/^[a-z0-9][a-z0-9._%+-]*@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email)) {
+        throw fail("Enter a valid email address.");
+    }
+    await newsletterStore.update(({ subscribers }) => {
+        if (!subscribers.some(subscriber => subscriber.email === email)) {
+            subscribers.push({ email, subscribedAt: new Date().toISOString() });
+        }
+    });
+    response.status(200).json({ subscribed: true });
+}));
+app.get("/api/admin/newsletter.csv", requireAuth, asyncRoute(async (request, response) => {
+    const { subscribers } = await newsletterStore.get();
+    const rows = subscribers.map(({ email, subscribedAt }) => `${email},${subscribedAt}`);
+    response.attachment("newsletter-subscribers.csv").send(["email,subscribed_at", ...rows].join("\r\n"));
+}));
 app.post("/api/auth/login", (request, response, next) => {
     const email = String(request.body.email || "").trim().toLowerCase();
     const digest = createHash("sha256").update(String(request.body.password || "")).digest();
@@ -97,7 +125,14 @@ app.put("/api/admin/settings", requireAuth, asyncRoute(async (request, response)
         if (!value || value.length > 400) throw fail(`Invalid value for ${key}.`);
         settings[key] = value;
     }
-    await contentStore.update(content => { content.settings = settings; });
+    const requestedSize = request.body.displayNameSize;
+    if (requestedSize !== undefined && !["standard", "compact"].includes(requestedSize)) {
+        throw fail("Choose a valid display name size.");
+    }
+    await contentStore.update(content => {
+        settings.displayNameSize = requestedSize ?? content.settings.displayNameSize ?? "standard";
+        content.settings = settings;
+    });
     response.json({ settings });
 }));
 app.post("/api/admin/topics", requireAuth, asyncRoute(async (request, response) => {

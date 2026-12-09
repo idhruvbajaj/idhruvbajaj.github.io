@@ -56,6 +56,13 @@
                             <input id="adminName" name="name" type="text" maxlength="400" required>
                         </label>
                         <label>
+                            Display name size
+                            <select name="displayNameSize">
+                                <option value="standard">Standard</option>
+                                <option value="compact">Compact</option>
+                            </select>
+                        </label>
+                        <label>
                             Hero label
                             <input id="adminKicker" name="kicker" type="text" maxlength="400" required>
                         </label>
@@ -108,6 +115,11 @@
 
                 <p class="admin-status" id="topicsEmpty" hidden>No topics yet.</p>
                 <div class="topic-manager" id="topicManager" role="list" aria-label="Current topics"></div>
+            </section>
+
+            <section class="admin-card">
+                <h2 class="admin-card-heading">Newsletter</h2>
+                <a class="admin-site-link" href="/api/admin/newsletter.csv" download>Download subscriber CSV</a>
             </section>
 
         </div>

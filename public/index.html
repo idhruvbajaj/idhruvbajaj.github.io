@@ -238,7 +238,14 @@
                     <h2>A thoughtful note, now and then.</h2>
                     <p>No noise. Just new essays, useful links, and small things worth keeping.</p>
                 </div>
-                <p class="availability">Newsletter signups are currently closed.</p>
+                <form class="newsletter-form" id="newsletterForm" method="post" action="https://idhruvbajaj-github-io.vercel.app/api/newsletter">
+                    <label for="newsletterEmail">Email address</label>
+                    <div class="newsletter-fields">
+                        <input id="newsletterEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+                        <button type="submit">Subscribe</button>
+                    </div>
+                    <p id="newsletterStatus" class="newsletter-status" role="status"></p>
+                </form>
             </section>
 
             <section class="contact-panel" id="contact" tabindex="-1">
