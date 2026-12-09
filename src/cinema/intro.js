@@ -1,55 +1,81 @@
 const hero = document.querySelector(".hero");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
-const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+const stage = hero.querySelector(".hero-visual");
+const canvas = stage.querySelector("canvas");
 let stopScene;
 let stopMotion;
+let sceneObserver;
 let generation = 0;
 
-async function enableEffects() {
-    const current = ++generation;
+function stopEffects() {
+    generation++;
+    sceneObserver?.disconnect();
     stopScene?.();
     stopMotion?.();
-    stopScene = stopMotion = undefined;
-    if (!motion.matches) return;
-    const tasks = [
-        import(new URL("./scene.js", import.meta.url).href).then(({ mountScene }) => {
-            if (generation === current) stopScene = mountScene(hero, finePointer);
-        }),
-        import(new URL("./motion.js", import.meta.url).href).then(({ mountMotion }) => {
-            if (generation === current) stopMotion = mountMotion(finePointer);
-        })
-    ];
-    await Promise.allSettled(tasks);
+    sceneObserver = stopScene = stopMotion = undefined;
 }
 
-if ("requestIdleCallback" in window) requestIdleCallback(enableEffects, { timeout: 1400 });
-else window.setTimeout(enableEffects, 0);
-motion.addEventListener("change", enableEffects);
+function enableEffects() {
+    stopEffects();
+    if (reduced.matches) return;
+    const current = generation;
+
+    function watchScene() {
+        if (generation !== current || !("IntersectionObserver" in window) || !("ResizeObserver" in window)) return;
+        sceneObserver = new IntersectionObserver(([entry], observer) => {
+            if (!entry.isIntersecting || generation !== current) return;
+            observer.disconnect();
+            const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
+            if (!context) return;
+            import(new URL("./scene.js", import.meta.url).href).then(({ mountScene }) => {
+                if (generation === current) stopScene = mountScene(hero, finePointer, context);
+            }).catch(() => stage.classList.remove("has-scene"));
+        }, { rootMargin: "96px 0px" });
+        sceneObserver.observe(stage);
+    }
+
+    if (location.hash && document.readyState !== "complete") {
+        window.addEventListener("load", watchScene, { once: true });
+    } else {
+        watchScene();
+    }
+
+    import(new URL("./motion.js", import.meta.url).href).then(({ mountMotion }) => {
+        if (generation === current) stopMotion = mountMotion(finePointer);
+    }).catch(() => {});
+}
+
+enableEffects();
+reduced.addEventListener("change", enableEffects);
 window.addEventListener("pagehide", (event) => {
-    if (event.persisted) return;
-    generation++;
-    stopScene?.();
-    stopMotion?.();
+    if (!event.persisted) stopEffects();
 });
 
 const projectGrid = document.querySelector(".project-grid");
 const controls = document.querySelector(".project-controls");
 if (projectGrid && controls) {
-    controls.hidden = false;
+    const canMove = (direction) => direction < 0
+        ? projectGrid.scrollLeft >= 2
+        : projectGrid.scrollLeft < projectGrid.scrollWidth - projectGrid.clientWidth - 2;
     const syncControls = () => {
         const end = projectGrid.scrollWidth - projectGrid.clientWidth;
         controls.hidden = end < 2;
-        controls.firstElementChild.disabled = projectGrid.scrollLeft < 2;
-        controls.lastElementChild.disabled = projectGrid.scrollLeft >= end - 2;
+        controls.firstElementChild.setAttribute("aria-disabled", String(!canMove(-1)));
+        controls.lastElementChild.setAttribute("aria-disabled", String(!canMove(1)));
     };
     controls.addEventListener("click", (event) => {
         const button = event.target.closest("[data-project-direction]");
         if (!button) return;
-        const step = projectGrid.firstElementChild.getBoundingClientRect().width + 16;
-        projectGrid.scrollBy({ left: step * Number(button.dataset.projectDirection), behavior: reduced.matches ? "instant" : "smooth" });
+        const direction = Number(button.dataset.projectDirection);
+        if (!canMove(direction)) return;
+        const gap = parseFloat(getComputedStyle(projectGrid).columnGap) || 0;
+        const step = projectGrid.firstElementChild.getBoundingClientRect().width + gap;
+        projectGrid.scrollBy({ left: step * direction, behavior: reduced.matches ? "instant" : "smooth" });
+        syncControls();
     });
     projectGrid.addEventListener("scroll", syncControls, { passive: true });
-    new ResizeObserver(syncControls).observe(projectGrid);
+    if ("ResizeObserver" in window) new ResizeObserver(syncControls).observe(projectGrid);
+    else window.addEventListener("resize", syncControls, { passive: true });
     syncControls();
 }
