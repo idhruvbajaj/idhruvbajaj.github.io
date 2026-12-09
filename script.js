@@ -66,7 +66,6 @@ async function loadPublicContent() {
         if (settings) {
             const heroName = document.getElementById("heroName");
             if (settings.name && heroName.textContent.trim() !== settings.name) {
-                heroName.removeAttribute("aria-label");
                 heroName.textContent = settings.name;
             }
             if (settings.name) document.title = `${settings.name} | Personal Blog`;
@@ -419,7 +418,7 @@ document.addEventListener("keydown", (event) => {
         menuToggle.focus();
     }
 });
-setTheme(readPreference("darkMode", true));
+setTheme(readPreference("darkMode", false));
 postCards.forEach((card, index) => card.dataset.order = String(index));
 sortPosts();
 updateSavedState();
