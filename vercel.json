@@ -1,7 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "redirects": [
-    { "source": "/", "destination": "https://idhruvbajaj.is-a.dev/", "permanent": true },
-    { "source": "/index.html", "destination": "https://idhruvbajaj.is-a.dev/", "permanent": true }
+  "rewrites": [
+    { "source": "/admin", "destination": "/admin.html" }
   ]
 }

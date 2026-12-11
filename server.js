@@ -157,7 +157,7 @@ app.delete("/api/admin/topics/:id", requireAuth, asyncRoute(async (request, resp
 app.use("/api", (request, response) => response.status(404).json({ error: "Not found." }));
 // Vercel serves public/ from its CDN. Express serves the same files locally.
 app.use(express.static(path.join(__dirname, "public")));
-app.get("/admin", (request, response) => response.redirect("/admin.html"));
+app.get("/admin", (request, response) => response.sendFile(path.join(__dirname, "public", "admin.html")));
 app.use((error, request, response, next) => {
     if (response.headersSent) return next(error);
     const status = error.status || 500;
