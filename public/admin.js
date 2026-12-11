@@ -8,6 +8,36 @@ const defaultSettings = {
     aboutDescription: "I am a student exploring front-end engineering, design, and the habit of writing things down before they disappear."
 };
 
+const themeToggle = document.getElementById("themeToggle");
+const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+let themePreference;
+try {
+    const savedTheme = localStorage.getItem("adminDarkMode");
+    if (savedTheme !== null) themePreference = savedTheme === "true";
+} catch {
+    // Theme switching remains available when browser storage is blocked.
+}
+
+function applyTheme() {
+    const isDark = themePreference ?? systemTheme.matches;
+    document.body.classList.toggle("dark-mode", isDark);
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.firstElementChild.textContent = isDark ? "☀" : "☾";
+}
+
+themeToggle.addEventListener("click", () => {
+    themePreference = !document.body.classList.contains("dark-mode");
+    applyTheme();
+    try {
+        localStorage.setItem("adminDarkMode", String(themePreference));
+    } catch {
+        // Keep the selection for the current page.
+    }
+});
+systemTheme.addEventListener("change", applyTheme);
+applyTheme();
+themeToggle.hidden = false;
+
 const loginPanel = document.getElementById("adminLogin");
 const loginForm = document.getElementById("loginForm");
 const loginStatus = document.getElementById("loginStatus");
